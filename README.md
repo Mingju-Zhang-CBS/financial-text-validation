@@ -1,16 +1,14 @@
-![Financial Text Validation](assets/header.svg)
-
-[![Tests and real-data study](https://github.com/Mingju-Zhang-CBS/financial-text-validation/actions/workflows/checks.yml/badge.svg)](https://github.com/Mingju-Zhang-CBS/financial-text-validation/actions/workflows/checks.yml)
-
-[Research Studio](https://github.com/Mingju-Zhang-CBS) · [Research directory](https://github.com/Mingju-Zhang-CBS/Quant)
-
 # Financial Text Validation
 
-**Does financial text add predictive information beyond prices when both information clocks are respected?** The implementation provides a real public-data experiment connecting FOMC policy statements, archived EUR/USD reference quotes, temporal data engineering, TF-IDF, price baselines and probability evaluation. The central contribution is an inspectable comparison in which a daily quote enters the feature set only after its actual weekly publication.
+**Does FOMC statement text improve EUR/USD direction forecasts beyond prices that were already public?**
+
+The price-versus-fusion comparison remains inconclusive in 42 historical confirmation events. The study reconstructs when reference FX observations were published, then aligns statements, decisions and labels to those dates.
+
+**Evidence.** The main study uses official FOMC statements and first-published H.10 rates. A separate company-news follow-up reports aggregate findings from historical forecasts.
+
+[FOMC and FX report](reports/demo/REPORT.md) · [Methods](docs/METHODS.md) · [Reproduce](#reproduce-offline) · [Company-news follow-up](#company-news-follow-up) · [Research directory](https://github.com/Mingju-Zhang-CBS/Quant)
 
 ## Read the measured finding first
-
-**Company-news extension:** [A frozen B0/B1/B2 strategy comparison](docs/company-news/STRATEGY_COMPARISON.md) finds no established incremental predictive or net trading value from structured sentiment/novelty features. Costed reference cumulative returns are −55.13% / −55.47% / −56.21%; paired incremental intervals include zero. All configurations, delay-ordering reversals and conditional terminal-settlement limits are retained. [Source and invented-input tests](research/company_news/README.md) accompany the aggregate report. The measured results below belong to the separate completed FOMC/FX study.
 
 - **Data:** 128 official statements and 4,041 first-published reference observations; no commercial news or company data.
 - **Retained events:** 60 training, 24 validation and 42 confirmation. Train ends in 2016; selection uses 2017–2019; the fixed confirmation period is 2020–2024.
@@ -31,17 +29,6 @@
 Read [the complete executed report](reports/demo/REPORT.md), [paired uncertainty](reports/demo/paired_uncertainty.csv) and [all aligned probabilities](reports/demo/aligned_predictions.csv). The baseline is a fitted historical up probability; all rows and thresholds are shared across model families.
 
 The nonlinear price control has the highest confirmation hit rate but a worse log loss than the simple prior. Text-only probabilities are close to the prior and their ranking AUC is below 0.5. These are reasons to examine confidence and calibration, not promote the best accuracy row.
-
-## Skills demonstrated
-
-|Capability|Evidence in this implementation|
-|---|---|
-|Financial data engineering|Official discovery links, source hashes, legacy-table parsing and first-published H.10 vintages.|
-|Time-aware research|Separate statement, price-observation, price-release, decision and target-publication clocks.|
-|Financial NLP|Body extraction, exact/near-duplicate handling, negation-preserving TF-IDF and fitted coefficient inspection.|
-|Model validation|Linear/nonlinear price controls, text and fusion ablations, eleven development fits and frozen confirmation.|
-|Statistical judgment|Proper probability losses, calibration, paired event-block uncertainty, all year slices and adverse results.|
-|Research software|Packaged offline snapshot, explicit contracts, behavioral leakage tests, manifests and CI.|
 
 ## Why the three clocks matter
 
@@ -72,7 +59,17 @@ python -m financial_text_validation --demo --output local-runs/study
 python examples/explain_event.py
 ```
 
-`--demo` runs the **bundled real-data snapshot**, not synthetic research results. After installation, no network, key, paid model, GPU or company service is needed. Use a new output directory; checked-in results in `reports/demo/` are not overwritten. Standalone wheels include the public-data CSVs and protocol.
+`--demo` runs the bundled public FOMC and H.10 snapshot. After installation, no network, key, paid model, GPU or company service is needed. Use a new output directory; checked-in results in `reports/demo/` are not overwritten. Standalone wheels include the public-data CSVs and protocol.
+
+## Company-news follow-up
+
+The [B0/B1/B2 report](docs/company-news/STRATEGY_COMPARISON.md) compares fixed historical forecasts after the original B2 results had already been inspected. The variants add structured sentiment and novelty using a common execution ledger. At the reference cost, modeled cumulative returns were **−55.13%, −55.47% and −56.21%**. The paired increments were inconclusive. The report retains delay sensitivities and conditional terminal-settlement assumptions.
+
+The public reproducible component is an invented-input example. [Source and validation](research/company_news/README.md)
+
+```bash
+python -m financial_text_validation.company_news --synthetic --output local-runs/company-news
+```
 
 ## Models and controls
 
@@ -83,6 +80,17 @@ Each logistic family compares C in 0.1/1/10 on validation log loss. Vocabulary, 
 Predetermined diagnostics retain a training-label shuffle, an extra 14-day price-publication delay, a lower-similarity text subset and every confirmation year. A single shuffled fit is a sanity check, not a formal permutation significance test. The [diagnostics](reports/demo/diagnostics.json) cannot select a replacement headline model.
 
 ![Fusion uncertainty](reports/demo/incremental_uncertainty.png)
+
+## Skills demonstrated
+
+|Capability|Evidence in this implementation|
+|---|---|
+|Financial data engineering|Official discovery links, source hashes, legacy-table parsing and first-published H.10 vintages.|
+|Time-aware research|Separate statement, price-observation, price-release, decision and target-publication clocks.|
+|Financial NLP|Body extraction, exact/near-duplicate handling, negation-preserving TF-IDF and fitted coefficient inspection.|
+|Model validation|Linear/nonlinear price controls, text and fusion ablations, eleven development fits and frozen confirmation.|
+|Statistical judgment|Proper probability losses, calibration, paired event-block uncertainty, all year slices and adverse results.|
+|Research software|Packaged offline snapshot, explicit contracts, behavioral leakage tests, manifests and CI.|
 
 ## Data rights, contribution and limitations
 
@@ -100,3 +108,5 @@ One currency and a small set of policy events restrict generalization. Overlappi
 - [Behavioral tests](tests/test_time_contracts.py)
 - [Technical discussion](docs/DISCUSSION.md)
 - [Attribution and implementation boundaries](docs/PROVENANCE.md)
+
+[Tests and both study runs](https://github.com/Mingju-Zhang-CBS/financial-text-validation/actions/workflows/checks.yml)
